@@ -46,11 +46,11 @@ public class UsuarioImplementacion {
         messageLabel.setBounds(20, 140, 350, 25);
         frame.add(messageLabel);
 
-        // --- Login ---
         loginButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+
                 if(intentos >= MAX_INTENTOS) {
-                    messageLabel.setText("Máximo de intentos alcanzado. Reinicie la aplicación.");
+                    messageLabel.setText("Máximo de intentos alcanzado.");
                     return;
                 }
 
@@ -67,9 +67,9 @@ public class UsuarioImplementacion {
             }
         });
 
-        // --- Crear usuario ---
         crearUsuarioBtn.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+
                 String nuevoUsuario = userText.getText();
                 String nuevaContraseña = String.valueOf(passText.getPassword());
 
@@ -81,7 +81,7 @@ public class UsuarioImplementacion {
                 if(crearUsuario(nuevoUsuario, nuevaContraseña)) {
                     messageLabel.setText("Usuario creado correctamente");
                 } else {
-                    messageLabel.setText("Error: el usuario ya existe");
+                    messageLabel.setText("El usuario ya existe");
                 }
             }
         });
@@ -90,183 +90,431 @@ public class UsuarioImplementacion {
     }
 
     private boolean validarUsuario(String usuario, String contraseña) {
+
         boolean existe = false;
         Conexion conObj = new Conexion();
+
         try {
+
             Connection con = conObj.conectar();
+
             PreparedStatement ps = con.prepareStatement(
-                "SELECT * FROM usuarios WHERE usuario=? AND contraseña=?");
+                    "SELECT * FROM usuarios WHERE usuario=? AND contraseña=?");
+
             ps.setString(1, usuario);
             ps.setString(2, contraseña);
+
             ResultSet rs = ps.executeQuery();
+
             if(rs.next()) {
                 existe = true;
             }
+
             con.close();
+
         } catch(SQLException e) {
             e.printStackTrace();
         }
+
         return existe;
     }
 
     private boolean crearUsuario(String usuario, String contraseña) {
+
         Conexion conObj = new Conexion();
         boolean creado = false;
+
         try {
+
             Connection con = conObj.conectar();
-            // Verificar si ya existe
+
             PreparedStatement psCheck = con.prepareStatement(
-                "SELECT * FROM usuarios WHERE usuario=?");
+                    "SELECT * FROM usuarios WHERE usuario=?");
+
             psCheck.setString(1, usuario);
+
             ResultSet rs = psCheck.executeQuery();
+
             if(rs.next()) {
                 con.close();
-                return false; // ya existe
+                return false;
             }
 
             PreparedStatement ps = con.prepareStatement(
-                "INSERT INTO usuarios (usuario, contraseña) VALUES (?, ?)");
+                    "INSERT INTO usuarios (usuario, contraseña) VALUES (?, ?)");
+
             ps.setString(1, usuario);
             ps.setString(2, contraseña);
+
             ps.executeUpdate();
+
             con.close();
+
             creado = true;
+
         } catch(SQLException e) {
             e.printStackTrace();
         }
+
         return creado;
     }
 
-    // --- Página inicial con pestañas ---
     private void abrirPaginaInicial(String usuario) {
+
         JFrame mainFrame = new JFrame("Página Inicial - " + usuario);
         mainFrame.setSize(700, 400);
         mainFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        mainFrame.setLayout(new BorderLayout()); // Usamos BorderLayout
+        mainFrame.setLayout(new BorderLayout());
 
-        // --- JTabbedPane al centro ---
         JTabbedPane pestañas = new JTabbedPane();
 
-        // Pestaña 1: empleados
+        //Pestaña empleados
         JPanel panelEmpleados = new JPanel(new BorderLayout());
+
         JTextArea areaEmpleados = new JTextArea();
         areaEmpleados.setEditable(false);
+
         panelEmpleados.add(new JScrollPane(areaEmpleados), BorderLayout.CENTER);
 
         JPanel botonesPanel = new JPanel();
+
         JTextField nombreField = new JTextField(10);
         JTextField deptoField = new JTextField(10);
+
         JButton agregarBtn = new JButton("Agregar");
         JButton eliminarBtn = new JButton("Eliminar");
 
         if(usuario.equals("admin")) {
-            botonesPanel.add(new JLabel("Nombre:"));
+
+            botonesPanel.add(new JLabel("Nombre"));
             botonesPanel.add(nombreField);
-            botonesPanel.add(new JLabel("Departamento:"));
+
+            botonesPanel.add(new JLabel("Departamento"));
             botonesPanel.add(deptoField);
+
             botonesPanel.add(agregarBtn);
             botonesPanel.add(eliminarBtn);
         }
 
         panelEmpleados.add(botonesPanel, BorderLayout.SOUTH);
+
         pestañas.addTab("Empleados", panelEmpleados);
 
-        // Pestañas 2 y 3 de ejemplo
-        JPanel panel2 = new JPanel();
-        panel2.add(new JLabel("Pestaña 2"));
-        pestañas.addTab("Pestaña 2", panel2);
+        //Pestaña productos
 
+        JPanel panelProductos = new JPanel(new BorderLayout());
+
+        JTextArea areaProductos = new JTextArea();
+        areaProductos.setEditable(false);
+
+        panelProductos.add(new JScrollPane(areaProductos), BorderLayout.CENTER);
+
+        JPanel controlesProductos = new JPanel();
+
+        JTextField nombreProd = new JTextField(8);
+        JTextField precioProd = new JTextField(5);
+        JTextField stockProd = new JTextField(5);
+
+        JButton agregarProductoBtn = new JButton("Agregar Producto");
+        JButton descuentoBtn = new JButton("Aplicar Descuento");
+
+        controlesProductos.add(new JLabel("Nombre"));
+        controlesProductos.add(nombreProd);
+
+        controlesProductos.add(new JLabel("Precio"));
+        controlesProductos.add(precioProd);
+
+        controlesProductos.add(new JLabel("Stock"));
+        controlesProductos.add(stockProd);
+
+        controlesProductos.add(agregarProductoBtn);
+        controlesProductos.add(descuentoBtn);
+
+        panelProductos.add(controlesProductos, BorderLayout.SOUTH);
+
+        pestañas.addTab("Productos", panelProductos);
+
+        // Pestaña 3
         JPanel panel3 = new JPanel();
         panel3.add(new JLabel("Pestaña 3"));
         pestañas.addTab("Pestaña 3", panel3);
 
         mainFrame.add(pestañas, BorderLayout.CENTER);
 
-        // --- Panel derecho con usuario y hora ---
         JPanel panelDerecha = new JPanel();
         panelDerecha.setLayout(new BoxLayout(panelDerecha, BoxLayout.Y_AXIS));
-        panelDerecha.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20)); // Margen
+        panelDerecha.setBorder(BorderFactory.createEmptyBorder(20,20,20,20));
 
         JLabel userLabel = new JLabel("Usuario: " + usuario);
+
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");
         LocalDateTime now = LocalDateTime.now();
-        JLabel horaLabel = new JLabel("Hora de acceso: " + dtf.format(now));
+
+        JLabel horaLabel = new JLabel("Hora acceso: " + dtf.format(now));
 
         panelDerecha.add(userLabel);
-        panelDerecha.add(Box.createRigidArea(new Dimension(0, 10))); // Separación vertical
+        panelDerecha.add(Box.createRigidArea(new Dimension(0,10)));
         panelDerecha.add(horaLabel);
 
         mainFrame.add(panelDerecha, BorderLayout.EAST);
 
         mainFrame.setVisible(true);
 
-        // Cargar empleados
         cargarEmpleados(areaEmpleados);
+        cargarProductos(areaProductos);
 
-        // Botones admin
         agregarBtn.addActionListener(e -> {
+
             String nombre = nombreField.getText();
             String depto = deptoField.getText();
+
             if(!nombre.isEmpty() && !depto.isEmpty()) {
+
                 agregarEmpleado(nombre, depto);
+
                 cargarEmpleados(areaEmpleados);
+
                 nombreField.setText("");
                 deptoField.setText("");
             }
         });
 
         eliminarBtn.addActionListener(e -> {
+
             String nombre = nombreField.getText();
+            String departamento = deptoField.getText();
+
             if(!nombre.isEmpty()) {
-                eliminarEmpleado(nombre);
+
+                eliminarEmpleado(nombre,departamento);
+
                 cargarEmpleados(areaEmpleados);
+
                 nombreField.setText("");
+                deptoField.setText("");
             }
+        });
+
+        agregarProductoBtn.addActionListener(e -> {
+
+            try {
+
+                String nombre = nombreProd.getText();
+                double precio = Double.parseDouble(precioProd.getText());
+                int stock = Integer.parseInt(stockProd.getText());
+
+                if(precio < 0 || stock < 0) {
+
+                    JOptionPane.showMessageDialog(null,"Precio y stock no pueden ser negativos");
+                    return;
+                }
+
+                agregarProducto(nombre,precio,stock);
+
+                cargarProductos(areaProductos);
+
+                nombreProd.setText("");
+                precioProd.setText("");
+                stockProd.setText("");
+
+            } catch(Exception ex) {
+
+                JOptionPane.showMessageDialog(null,"Valores incorrectos");
+            }
+
+        });
+
+        descuentoBtn.addActionListener(e -> {
+
+            String input = JOptionPane.showInputDialog("Introduce % de descuento");
+
+            try {
+
+                double descuento = Double.parseDouble(input);
+
+                if(descuento < 0 || descuento > 100) {
+
+                    JOptionPane.showMessageDialog(null,"El descuento debe ser entre 0 y 100");
+                    return;
+                }
+
+                aplicarDescuento(descuento);
+
+                cargarProductos(areaProductos);
+
+            } catch(Exception ex) {
+
+                JOptionPane.showMessageDialog(null,"Valor incorrecto");
+            }
+
         });
     }
 
-    // --- Métodos empleados ---
+    //Empleados
+
     private void cargarEmpleados(JTextArea area) {
+
         area.setText("");
+
         Conexion conObj = new Conexion();
+
         try {
+
             Connection con = conObj.conectar();
+
             PreparedStatement ps = con.prepareStatement(
-                "SELECT nombre, departamento FROM empleados ORDER BY nombre ASC LIMIT 10");
+                    "SELECT nombre, departamento FROM empleados ORDER BY nombre ASC LIMIT 10");
+
             ResultSet rs = ps.executeQuery();
+
             while(rs.next()) {
-                area.append(rs.getString("nombre") + " - " + rs.getString("departamento") + "\n");
+
+                area.append(rs.getString("nombre")+" - "+rs.getString("departamento")+"\n");
             }
+
             con.close();
+
         } catch(SQLException e) {
             e.printStackTrace();
         }
     }
 
-    private void agregarEmpleado(String nombre, String depto) {
+    private void agregarEmpleado(String nombre,String depto) {
+
         Conexion conObj = new Conexion();
+
         try {
+
             Connection con = conObj.conectar();
+
             PreparedStatement ps = con.prepareStatement(
-                "INSERT INTO empleados (nombre, departamento) VALUES (?, ?)");
-            ps.setString(1, nombre);
-            ps.setString(2, depto);
+                    "INSERT INTO empleados (nombre,departamento) VALUES (?,?)");
+
+            ps.setString(1,nombre);
+            ps.setString(2,depto);
+
             ps.executeUpdate();
+
             con.close();
+
         } catch(SQLException e) {
             e.printStackTrace();
         }
     }
 
-    private void eliminarEmpleado(String nombre) {
+    private void eliminarEmpleado(String nombre, String departamento) {
+
         Conexion conObj = new Conexion();
+
         try {
+
             Connection con = conObj.conectar();
+
             PreparedStatement ps = con.prepareStatement(
-                "DELETE FROM empleados WHERE nombre=?");
-            ps.setString(1, nombre);
+                    "DELETE FROM empleados WHERE nombre=? AND departamento=?");
+
+            ps.setString(1,nombre);
+            ps.setString(2,departamento);
             ps.executeUpdate();
+
             con.close();
+
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Productos
+
+    private void cargarProductos(JTextArea area) {
+
+        area.setText("");
+
+        Conexion conObj = new Conexion();
+
+        try {
+
+            Connection con = conObj.conectar();
+
+            PreparedStatement ps = con.prepareStatement(
+                    "SELECT nombre,precio,stock FROM productos");
+
+            ResultSet rs = ps.executeQuery();
+
+            while(rs.next()) {
+
+                area.append(
+                        rs.getString("nombre")+" | Precio: "+
+                        rs.getDouble("precio")+" | Stock: "+
+                        rs.getInt("stock")+"\n");
+            }
+
+            con.close();
+
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void agregarProducto(String nombre, double precio, int stock) {
+
+        Conexion conObj = new Conexion();
+
+        try {
+
+            Connection con = conObj.conectar();
+            
+            PreparedStatement existencia = con.prepareStatement(
+                    "SELECT stock FROM productos WHERE nombre = ?");
+            existencia.setString(1, nombre);
+
+            ResultSet resultado = existencia.executeQuery();
+
+            if (resultado.next()) {
+                PreparedStatement actualizar = con.prepareStatement(
+                		"UPDATE productos SET precio = ?, stock = stock + ? WHERE nombre = ?");
+
+                actualizar.setDouble(1, precio);
+                actualizar.setInt(2, stock);
+                actualizar.setString(3, nombre);
+
+                actualizar.executeUpdate();
+
+            } else {
+                PreparedStatement nuevoProducto = con.prepareStatement(
+                		"INSERT INTO productos (nombre, precio, stock) VALUES (?, ?, ?)");
+
+                nuevoProducto.setString(1, nombre);
+                nuevoProducto.setDouble(2, precio);
+                nuevoProducto.setInt(3, stock);
+
+                nuevoProducto.executeUpdate();
+            }
+
+            con.close();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void aplicarDescuento(double porcentaje) {
+
+        Conexion conObj = new Conexion();
+
+        try {
+
+            Connection con = conObj.conectar();
+
+            PreparedStatement ps = con.prepareStatement(
+                    "UPDATE productos SET precio = precio - (precio * ? / 100)");
+
+            ps.setDouble(1,porcentaje);
+
+            ps.executeUpdate();
+
+            con.close();
+
         } catch(SQLException e) {
             e.printStackTrace();
         }

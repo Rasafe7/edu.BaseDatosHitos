@@ -6,7 +6,7 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="src" path="src"/>
-	<classpathentry kind="lib" path="D:/cole/base de datos/WS_Base-Datos/mysql-connector-j-9.6.0.jar">
+	<classpathentry kind="lib" path="C:/Users/Rafacsi1/Downloads/mysql-connector-j-9.6.0 (1).jar">
 		<attributes>
 			<attribute name="module" value="true"/>
 		</attributes>
